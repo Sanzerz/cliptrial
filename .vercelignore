@@ -1,0 +1,11 @@
+.venv
+backend
+data
+__pycache__
+*.pyc
+requirements.txt
+run.py
+Dockerfile
+.dockerignore
+render.yaml
+*.log

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "frontend",
+  "rewrites": [
+    {
+      "source": "/static/(.*)",
+      "destination": "/$1"
+    }
+  ]
+}

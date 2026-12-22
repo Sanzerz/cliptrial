@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipTrial — Short-Form YouTube Clip Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='3' y='2' width='18' height='20' rx='3.5' fill='%2315181d' stroke='%23f4f3ee' stroke-width='1.8'/%3E%3Cpath d='M10 8.5L15.5 12L10 15.5V8.5Z' fill='%23E55B3C'/%3E%3Cline x1='7' y1='18.2' x2='17' y2='18.2' stroke='%23F2A93B' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="Download and analyze YouTube videos internally to automatically create ready-to-post 9:16 vertical short-form clips with animated word-highlighted subtitles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand" id="brand-home-btn" aria-label="ClipTrial Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="2.5" width="16" height="19" rx="3" stroke="currentColor" stroke-width="1.8" />
+            <path d="M10 9L15 12L10 15V9Z" fill="#E55B3C" />
+            <line x1="7.5" y1="18" x2="16.5" y2="18" stroke="#F2A93B" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-name">ClipTrial</span>
+        <span class="brand-sub">9:16 STUDIO</span>
+      </a>
+
+      <nav class="topbar-actions" aria-label="Studio navigation">
+        <button type="button" class="btn btn-ghost hidden" id="nav-new-video-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          New Video
+        </button>
+        <button type="button" class="btn btn-ghost" id="nav-projects-btn">
+          Projects <span class="count-chip" id="projects-count-chip">0</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="nav-settings-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- VIEW 1: INGEST / CREATE -->
+    <section id="ingest-view" class="ingest-view">
+      <div class="hero-block">
+        <h1>Turn YouTube videos into ready-to-post vertical clips.</h1>
+        <p class="hero-lead">
+          Paste a YouTube link below. ClipTrial downloads the video internally, transcribes every word, scores the highest-retention moments, reframes to 9:16, and burns in dynamic captions ready for Shorts, Reels, and TikTok. Source videos are deleted automatically once clips finish rendering.
+        </p>
+      </div>
+
+      <div id="worker-setup-banner" class="worker-banner hidden" role="status">
+        <div class="worker-banner-text">
+          <strong>Connect your video-processing backend</strong>
+          <span>This Vercel frontend needs a ClipTrial Docker worker URL (set <code>CLIPTRIAL_BACKEND_URL</code> in Vercel Project Settings, or paste a worker URL in Studio Settings).</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="banner-open-settings-btn">Configure Backend</button>
+      </div>
+
+      <div class="ingest-panel">
+        <div class="source-tabs" role="tablist" aria-label="Video input source">
+          <button type="button" role="tab" aria-selected="true" class="source-tab active" id="tab-youtube" data-source="youtube">
+            YouTube URL
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="source-tab" id="tab-upload" data-source="upload">
+            Upload Local Video
+          </button>
+        </div>
+
+        <form id="create-job-form" class="ingest-form" novalidate>
+          <!-- YouTube URL input -->
+          <div id="youtube-input-pane" class="input-pane">
+            <label for="youtube-url-input" class="sr-only">YouTube Video URL</label>
+            <div class="url-row">
+              <div class="url-input-wrap">
+                <svg class="url-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input
+                  id="youtube-url-input"
+                  name="youtube_url"
+                  type="url"
+                  autocomplete="off"
+                  placeholder="https://www.youtube.com/watch?v=... or youtu.be/..."
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" id="generate-clips-btn">
+                Analyze &amp; Create Clips
+              </button>
+            </div>
+
+            <!-- Live YouTube metadata preview -->
+            <div id="yt-preview-card" class="yt-preview-card hidden" aria-live="polite">
+              <img id="yt-preview-thumb" class="yt-preview-thumb" src="" alt="Video thumbnail preview" />
+              <div class="yt-preview-meta">
+                <div class="yt-preview-title" id="yt-preview-title"></div>
+                <div class="yt-preview-sub">
+                  <span id="yt-preview-channel"></span>
+                  <span class="dot-sep" aria-hidden="true">·</span>
+                  <span class="mono" id="yt-preview-duration"></span>
+                </div>
+              </div>
+              <span class="yt-preview-badge">Link verified</span>
+            </div>
+          </div>
+
+          <!-- Local file upload input -->
+          <div id="upload-input-pane" class="input-pane hidden">
+            <div class="dropzone" id="video-dropzone">
+              <input id="video-file-input" type="file" accept=".mp4,.mov,.webm,.mkv,.m4v,video/*" class="sr-only" />
+              <div class="dropzone-body">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div class="dropzone-title" id="dropzone-label">Drop an MP4, MOV, WebM, or MKV file here, or click to browse</div>
+                <div class="dropzone-hint">Processed locally on this server with word-level Whisper captions and 9:16 reframing.</div>
+              </div>
+            </div>
+            <div class="upload-submit-row">
+              <button type="submit" class="btn btn-primary" id="upload-generate-btn">
+                Analyze Uploaded Video
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Configuration Controls -->
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="cfg-clip-count">Clips to Create</label>
+              <select id="cfg-clip-count" name="clip_count">
+                <option value="3">3 clips</option>
+                <option value="4" selected>4 clips</option>
+                <option value="5">5 clips</option>
+                <option value="6">6 clips</option>
+              </select>
+            </div>
+
+            <div class="config-field">
+              <label for="cfg-length">Clip Length</label>
+              <select id="cfg-length" name="length_preset">
+                <option value="12-30">Snappy (12–30s)</option>
+                <option value="18-50" selected>Standard (18–50s)</option>
+                <option value="30-60">Deep Cut (30–60s)</option>
+              </select>
+            </div>
+
+            <div class="config-field">
+              <label for="cfg-framing">Vertical 9:16 Framing</label>
+              <select id="cfg-framing" name="framing">
+                <option value="smart_face" selected>Smart Face Track</option>
+                <option value="center">Center Crop</option>
+                <option value="blur_fit">Blur-Fit Full Frame</option>
+              </select>
+            </div>
+
+            <div class="config-field">
+              <label for="cfg-caption-style">Subtitle Style</label>
+              <select id="cfg-caption-style" name="caption_style">
+                <option value="kinetic" selected>Kinetic Pop</option>
+                <option value="editorial">Editorial Pill</option>
+                <option value="minimal">Cinema Minimal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Caption Style Live Swatch -->
+          <div class="style-preview-strip" aria-label="Caption style preview">
+            <span class="style-preview-label">Caption preview</span>
+            <div class="caption-sample kinetic" id="caption-style-sample">
+              <span>THIS</span> <span class="active-word">MOMENT</span> <span>HITS HARD</span>
+            </div>
+            <span class="engine-indicator" id="engine-status-badge">Engine: Local Multi-Signal</span>
+          </div>
+
+          <div id="form-error-banner" class="error-banner hidden" role="alert"></div>
+        </form>
+      </div>
+
+      <!-- Recent Projects List (shown when projects exist) -->
+      <section id="recent-projects-section" class="recent-section hidden">
+        <div class="section-head">
+          <h2>Recent Projects</h2>
+          <span class="section-hint">Click any project to reopen its rendered clips</span>
+        </div>
+        <div id="recent-projects-grid" class="recent-grid"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: LIVE PIPELINE PROGRESS -->
+    <section id="progress-view" class="progress-view hidden" aria-live="polite">
+      <div class="progress-card">
+        <div class="progress-source-row">
+          <img id="prog-thumb" class="prog-thumb hidden" src="" alt="Source video thumbnail" />
+          <div class="prog-source-meta">
+            <div class="prog-status-pill" id="prog-status-pill">PROCESSING</div>
+            <h2 id="prog-title">Preparing video...</h2>
+            <div class="prog-sub" id="prog-sub"></div>
+          </div>
+        </div>
+
+        <div class="pipeline-steps" id="pipeline-steps">
+          <div class="pipe-step" data-step="downloading">
+            <span class="pipe-num mono">01</span>
+            <span class="pipe-label">Download Video</span>
+          </div>
+          <div class="pipe-step" data-step="transcribing">
+            <span class="pipe-num mono">02</span>
+            <span class="pipe-label">Transcribe Speech</span>
+          </div>
+          <div class="pipe-step" data-step="analyzing">
+            <span class="pipe-num mono">03</span>
+            <span class="pipe-label">Score Highlights</span>
+          </div>
+          <div class="pipe-step" data-step="rendering">
+            <span class="pipe-num mono">04</span>
+            <span class="pipe-label">Render 9:16 Clips</span>
+          </div>
+        </div>
+
+        <div class="progress-meter">
+          <div class="progress-meter-head">
+            <span id="prog-step-label">Starting pipeline...</span>
+            <span class="mono" id="prog-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="prog-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="prog-error-box" class="prog-error-box hidden">
+          <div class="prog-error-title">Processing stopped</div>
+          <p id="prog-error-msg"></p>
+          <div class="prog-error-actions">
+            <button type="button" class="btn btn-secondary" id="prog-open-settings-btn">Open Settings (Cookies / API)</button>
+            <button type="button" class="btn btn-secondary" id="prog-try-upload-btn">Upload Local Video Instead</button>
+            <button type="button" class="btn btn-ghost" id="prog-back-btn">Back to Start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CLIP STUDIO (PREVIEW, FINE-TUNE & DOWNLOAD) -->
+    <section id="studio-view" class="studio-view hidden">
+      <div class="studio-header">
+        <div class="studio-source-info">
+          <h2 id="studio-video-title">Video Title</h2>
+          <div class="studio-source-meta" id="studio-video-meta"></div>
+        </div>
+        <div class="studio-header-right">
+          <span class="cleanup-chip hidden" id="studio-cleanup-chip" title="The full downloaded source video was automatically deleted after clip rendering to save disk space.">Source deleted</span>
+          <span class="engine-chip" id="studio-engine-chip">Local Engine</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="studio-delete-job-btn">Delete Project</button>
+        </div>
+      </div>
+
+      <div id="studio-warnings" class="warning-strip hidden"></div>
+
+      <!-- Source Timeline Overview -->
+      <div class="timeline-card" id="source-timeline-card">
+        <div class="timeline-head">
+          <span class="timeline-title">Source Video Map</span>
+          <span class="timeline-legend">
+            <span class="legend-item"><i class="swatch swatch-energy"></i>Vocal energy</span>
+            <span class="legend-item"><i class="swatch swatch-clip"></i>Extracted clips</span>
+          </span>
+        </div>
+        <div class="timeline-canvas" id="source-timeline-canvas">
+          <div class="timeline-bars" id="timeline-energy-bars"></div>
+          <div class="timeline-markers" id="timeline-clip-markers"></div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left Column: Vertical 9:16 Preview Player + Export + Trim -->
+        <div class="studio-monitor-col">
+          <div class="monitor-stage">
+            <div class="phone-frame">
+              <video id="clip-video-player" controls playsinline preload="metadata"></video>
+              <div id="player-rendering-overlay" class="player-overlay hidden">
+                <div class="spinner"></div>
+                <span>Re-rendering vertical clip...</span>
+              </div>
+            </div>
+
+            <div class="export-bar">
+              <a id="download-mp4-btn" class="btn btn-primary" href="#" download>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download MP4
+              </a>
+              <a id="download-srt-btn" class="btn btn-secondary" href="#" download>
+                Download SRT
+              </a>
+              <span class="file-meta mono" id="clip-file-meta">9:16 MP4</span>
+            </div>
+          </div>
+
+          <!-- Active Clip Inspector: Trim + Style Re-render -->
+          <div class="inspector-card">
+            <div class="inspector-head">
+              <h3>Clip Fine-Tuning</h3>
+              <span class="mono inspector-tc" id="inspector-timecode">00:00 — 00:00</span>
+            </div>
+
+            <div class="trim-grid">
+              <div class="trim-field">
+                <label for="trim-title-input">Clip Title</label>
+                <input id="trim-title-input" type="text" maxlength="80" />
+              </div>
+              <div class="trim-pair">
+                <div class="trim-field">
+                  <label for="trim-start-input">Start (sec)</label>
+                  <div class="nudge-group">
+                    <button type="button" class="nudge-btn" data-target="trim-start-input" data-delta="-1">-1s</button>
+                    <input id="trim-start-input" type="number" step="0.5" min="0" class="mono" />
+                    <button type="button" class="nudge-btn" data-target="trim-start-input" data-delta="1">+1s</button>
+                  </div>
+                </div>
+                <div class="trim-field">
+                  <label for="trim-end-input">End (sec)</label>
+                  <div class="nudge-group">
+                    <button type="button" class="nudge-btn" data-target="trim-end-input" data-delta="-1">-1s</button>
+                    <input id="trim-end-input" type="number" step="0.5" min="1" class="mono" />
+                    <button type="button" class="nudge-btn" data-target="trim-end-input" data-delta="1">+1s</button>
+                  </div>
+                </div>
+              </div>
+              <div class="trim-pair">
+                <div class="trim-field">
+                  <label for="trim-framing-select">Framing</label>
+                  <select id="trim-framing-select">
+                    <option value="smart_face">Smart Face Track</option>
+                    <option value="center">Center Crop</option>
+                    <option value="blur_fit">Blur-Fit Full Frame</option>
+                  </select>
+                </div>
+                <div class="trim-field">
+                  <label for="trim-caption-select">Subtitle Style</label>
+                  <select id="trim-caption-select">
+                    <option value="kinetic">Kinetic Pop</option>
+                    <option value="editorial">Editorial Pill</option>
+                    <option value="minimal">Cinema Minimal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="trim-actions">
+                <button type="button" class="btn btn-secondary" id="rerender-clip-btn">
+                  Apply &amp; Re-render Clip
+                </button>
+                <span class="rerender-status" id="rerender-status"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Synchronized Interactive Transcript -->
+          <div class="transcript-card">
+            <div class="inspector-head">
+              <h3>Synced Caption Transcript</h3>
+              <span class="section-hint">Click any word to jump playback</span>
+            </div>
+            <div class="transcript-words" id="clip-transcript-words"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Generated Clips Rail -->
+        <aside class="studio-rail-col" aria-label="Generated short-form clips">
+          <div class="rail-head">
+            <h3>Ready Clips (<span id="rail-clip-count">0</span>)</h3>
+            <span class="section-hint">Ranked by retention score</span>
+          </div>
+          <div id="clips-rail-list" class="clips-rail-list"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- PROJECTS DRAWER MODAL -->
+  <div id="projects-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="projects-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="projects-modal-title">Saved Projects</h2>
+        <button type="button" class="icon-close-btn" data-close-modal="projects-modal" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-projects-list" class="modal-projects-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="settings-modal-title">Studio Settings &amp; Optional Resources</h2>
+        <button type="button" class="icon-close-btn" data-close-modal="settings-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="settings-form" class="settings-form">
+        <div class="setting-block">
+          <label for="set-api-base">Video Processing Backend URL <span class="key-pill" id="backend-status-pill">Same Origin</span></label>
+          <input id="set-api-base" type="url" placeholder="https://your-cliptrial-worker.up.railway.app (leave blank for local)" autocomplete="off" />
+          <p class="field-help">Used when running the frontend on Vercel. Leave empty when running locally via <code>python run.py</code>, or set <code>CLIPTRIAL_BACKEND_URL</code> in Vercel environment variables.</p>
+        </div>
+
+        <div class="setting-block">
+          <label for="set-llm-provider">Highlight Analysis Engine</label>
+          <select id="set-llm-provider">
+            <option value="auto">Auto (Use API key if set, otherwise Local Multi-Signal)</option>
+            <option value="local">Local Multi-Signal Only (Zero API keys)</option>
+            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+          </select>
+          <p class="field-help">ClipTrial works out-of-the-box with its local audio + hook scoring engine. Adding a Gemini or OpenAI key enables semantic LLM title writing and moment curation.</p>
+        </div>
+
+        <div class="setting-pair">
+          <div class="setting-block">
+            <label for="set-gemini-key">Gemini API Key <span class="key-pill" id="gemini-key-pill">Not set</span></label>
+            <input id="set-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="setting-block">
+            <label for="set-openai-key">OpenAI API Key <span class="key-pill" id="openai-key-pill">Not set</span></label>
+            <input id="set-openai-key" type="password" placeholder="sk-..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="setting-pair">
+          <div class="setting-block">
+            <label for="set-whisper-model">Whisper Speech Model</label>
+            <select id="set-whisper-model">
+              <option value="base">Base (Balanced)</option>
+              <option value="tiny">Tiny (Fastest CPU)</option>
+            </select>
+          </div>
+          <div class="setting-block">
+            <label for="set-resolution">Export Resolution</label>
+            <select id="set-resolution">
+              <option value="720p">720 × 1280 HD (Fast)</option>
+              <option value="1080p">1080 × 1920 Full HD</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-block cookies-block">
+          <div class="cookies-head">
+            <label for="cookies-file-input">YouTube cookies.txt <span class="key-pill" id="cookies-status-pill">Not uploaded</span></label>
+            <button type="button" class="btn-link hidden" id="remove-cookies-btn">Remove</button>
+          </div>
+          <p class="field-help">Only needed if YouTube returns HTTP 403 on a cloud server or age-restricted videos. Export Netscape-format cookies from your browser and upload here.</p>
+          <input id="cookies-file-input" type="file" accept=".txt" />
+        </div>
+
+        <div class="modal-footer">
+          <span class="save-feedback" id="settings-save-feedback"></span>
+          <button type="submit" class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

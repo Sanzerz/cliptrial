@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cliptrial-worker
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIPTRIAL_CLIP_TTL_HOURS
+        value: "24"
+      - key: CLIPTRIAL_ALLOWED_ORIGINS
+        value: "*"
